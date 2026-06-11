@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}ApplyLens — Report{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-900">
+    <strong>Disclaimer:</strong> {{ report.disclaimer | safe }}
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold">{{ report.title }}</h1>
+      <a href="/trace/{{ report.trace_id }}" class="text-sm text-indigo-600 hover:underline">View trace</a>
+    </div>
+    <p class="text-slate-600 mt-4">{{ report.narrative }}</p>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold mb-2">Fit Score</h2>
+    <div class="flex items-baseline gap-3">
+      <span class="text-4xl font-bold text-indigo-700">{{ report.fit_score.overall }}</span>
+      <span class="text-sm uppercase tracking-wide px-2 py-1 rounded bg-slate-100">{{ report.fit_score.band }}</span>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold mb-4">Screening Rubric</h2>
+    <p class="text-sm text-slate-600 mb-4">{{ report.rubric.summary }}</p>
+    <ul class="space-y-3">
+      {% for c in report.rubric.criteria %}
+      <li class="border-b border-slate-100 pb-3">
+        <div class="flex justify-between">
+          <span class="font-medium">{{ c.name }}</span>
+          <span class="text-sm text-slate-500">weight {{ "%.0f"|format(c.weight * 100) }}%</span>
+        </div>
+        <p class="text-sm text-slate-600 mt-1">{{ c.description }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold mb-4">Evidence Map</h2>
+    {% if report.evidence.mapped %}
+    <ul class="space-y-3">
+      {% for e in report.evidence.mapped %}
+      <li class="text-sm border-l-4 border-indigo-200 pl-3">
+        <span class="font-medium">{{ e.criterion_id }}</span>
+        <p class="text-slate-600 italic">"{{ e.quote }}"</p>
+        <p class="text-slate-400 text-xs">{{ e.source }} · relevance {{ e.relevance }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if report.evidence.missing_criteria %}
+    <p class="text-sm text-amber-700 mt-4">Missing evidence: {{ report.evidence.missing_criteria | join(", ") }}</p>
+    {% endif %}
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold mb-4">Assessments</h2>
+    <ul class="space-y-2">
+      {% for a in report.assessments.assessments %}
+      <li class="text-sm">
+        <span class="font-medium">{{ a.criterion_id }}</span>
+        <span class="ml-2 px-2 py-0.5 rounded bg-slate-100">{{ a.fit }}</span>
+        <p class="text-slate-600 mt-1">{{ a.reasoning }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold mb-4">Gaps</h2>
+    <p class="text-sm text-slate-600 mb-3">{{ report.gaps.summary }}</p>
+    <ul class="space-y-2">
+      {% for g in report.gaps.gaps %}
+      <li class="text-sm">
+        <span class="font-medium">{{ g.criterion_id }}</span>
+        <span class="ml-2 text-xs uppercase text-red-600">{{ g.severity }}</span>
+        <p class="text-slate-600">{{ g.description }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-semibold mb-4">Improvement Suggestions</h2>
+    <ul class="space-y-4">
+      {% for s in report.suggestions.suggestions %}
+      {% set idx = loop.index0 %}
+      {% set flag = report.verification.flags | selectattr("suggestion_index", "equalto", idx) | first %}
+      <li class="text-sm border rounded-md p-3 {% if flag and flag.status.value == 'needs_confirmation' %}border-amber-300 bg-amber-50{% else %}border-slate-200{% endif %}">
+        <p class="font-medium">{{ s.target }}</p>
+        {% if s.original %}<p class="text-slate-500 line-through mt-1">{{ s.original }}</p>{% endif %}
+        <p class="text-slate-800 mt-1">{{ s.suggestion }}</p>
+        {% if flag %}
+        <p class="text-xs mt-2 {% if flag.status.value == 'needs_confirmation' %}text-amber-700{% else %}text-green-700{% endif %}">
+          Verification: {{ flag.status.value }} — {{ flag.reason }}
+        </p>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

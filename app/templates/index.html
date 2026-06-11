@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}ApplyLens — Analyze{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold">Resume Screening Analysis</h1>
+    <p class="text-slate-600 mt-2">
+      Understand the likely screening rubric behind a job description and see how your resume aligns.
+    </p>
+  </div>
+  <form
+    hx-post="/analyze"
+    hx-target="#results"
+    hx-swap="innerHTML"
+    class="space-y-4 bg-white p-6 rounded-lg shadow-sm border border-slate-200"
+  >
+    <div>
+      <label for="job_description" class="block text-sm font-medium mb-1">Job Description</label>
+      <textarea
+        id="job_description"
+        name="job_description"
+        rows="10"
+        required
+        class="w-full border border-slate-300 rounded-md p-3 text-sm"
+        placeholder="Paste the job description here..."
+      ></textarea>
+    </div>
+    <div>
+      <label for="resume" class="block text-sm font-medium mb-1">Resume</label>
+      <textarea
+        id="resume"
+        name="resume"
+        rows="12"
+        required
+        class="w-full border border-slate-300 rounded-md p-3 text-sm"
+        placeholder="Paste your resume here..."
+      ></textarea>
+    </div>
+    <button
+      type="submit"
+      class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 text-sm font-medium"
+    >
+      Run Analysis
+    </button>
+  </form>
+  <div id="results"></div>
+</div>
+{% endblock %}
