@@ -1,0 +1,13 @@
+[
+  {
+    "id": "senior-backend-001",
+    "job_description": "PLACEHOLDER",
+    "resume": "PLACEHOLDER",
+    "expectations": {
+      "min_criteria": 3,
+      "expect_missing": true,
+      "min_suggestions": 1,
+      "require_disclaimer": true
+    }
+  }
+]
