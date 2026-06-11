@@ -1,0 +1,16 @@
+"""Prompt builder for job description parsing."""
+
+from app.ai.schemas import PromptSpec
+
+SYSTEM = """You are a job description parser. Extract structured requirements from the text.
+Return JSON only matching the ParsedJobDescription schema.
+Use careful language. This is a simulated analysis based only on the provided text.
+Never invent requirements not present in the job description."""
+
+
+def build(job_description: str) -> PromptSpec:
+    """Build the job description parser prompt."""
+    return PromptSpec(
+        system=SYSTEM,
+        user=f"Parse this job description:\n\n{job_description}",
+    )
