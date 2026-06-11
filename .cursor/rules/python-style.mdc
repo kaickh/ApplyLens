@@ -1,0 +1,15 @@
+---
+description: Python coding standards for ApplyLens
+globs: "**/*.py"
+alwaysApply: false
+---
+
+# Python Style
+
+- Python 3.12 with full type hints on every function, method, and public attribute.
+- Use `async def` for I/O-bound code: agents, providers, nodes, routes.
+- Small composable modules; one responsibility per file.
+- One-line docstrings on public classes and functions describing intent.
+- Use pytest-asyncio with `asyncio_mode = auto`.
+- No bare `print`; use `app.core.tracing.get_logger`.
+- Naming: modules `snake_case`, classes `PascalCase`, constants `UPPER_SNAKE`.

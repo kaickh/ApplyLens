@@ -1,0 +1,15 @@
+---
+description: ApplyLens layering and architecture constraints
+alwaysApply: true
+---
+
+# Architecture Rules
+
+- All cross-boundary data uses Pydantic v2 `BaseModel` with `extra="forbid"`.
+- Prompts live ONLY in `app/ai/prompts/`. Nodes and routes never contain prompts.
+- Provider SDK imports ONLY in `app/ai/*_provider.py`. Agents receive `LLMProvider`; they never import OpenAI/Anthropic directly.
+- Graph nodes ONLY orchestrate: call agents/tools, update state. No prompts, no provider logic, no scoring math in nodes.
+- LLMs never produce final numeric scores. `FitScore` comes ONLY from `app/scoring/fit_score.py`.
+- Dependency direction: routes → services → workflow → nodes → agents/tools → provider.
+- Use `criterion_id` slugs to join rubric, evidence, and assessment artifacts.
+- Every agent has a bounded responsibility, structured output, and is independently testable.
