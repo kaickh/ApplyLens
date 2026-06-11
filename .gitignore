@@ -9,3 +9,4 @@ evals/last_run.json
 *.egg-info/
 dist/
 build/
+.cursor/plans/
