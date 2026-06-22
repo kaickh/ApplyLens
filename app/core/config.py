@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     langsmith_tracing: bool = False
     database_url: str = "sqlite:///./applylens.db"
     log_level: str = "INFO"
+    models_config_path: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env")
 

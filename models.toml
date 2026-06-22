@@ -1,0 +1,11 @@
+[tiers.weak]
+provider = "openai"
+model = "gpt-4o-mini"
+
+[tiers.powerful]
+provider = "openai"
+model = "gpt-4o"
+
+[tiers.thinking]
+provider = "anthropic"
+model = "claude-3-5-sonnet-latest"
