@@ -8,7 +8,7 @@ ApplyLens is an AI-native, multi-agent job application transparency and resume e
 app/
   core/         Settings, tracing, constants
   models/       Pydantic schemas and enums
-  ai/           LLM provider abstraction, model router, prompts
+  ai/           LLM provider abstraction, tier config, LLMManager, prompts
   agents/       9 specialized agents
   workflow/     LangGraph state machine (state, nodes, graph)
   tools/        Deterministic scoring/validation helpers
@@ -54,6 +54,10 @@ uv run python -m evals.run_evals
 - Nodes orchestrate only; no prompts, no provider calls, no scoring math
 - LLMs never produce final numeric scores
 - All cross-boundary data is Pydantic v2
+- Agents request a **model tier** (`WEAK`, `POWERFUL`, `THINKING`) via `TaskTierPolicy`; they never select a provider or model directly
+- `LLMManager` resolves tiers using `models.toml` and dispatches to provider adapters (`OpenAIProvider`, `AnthropicProvider`, `MockProvider`)
+- `TaskTierPolicy` maps `AgentTask -> ModelTier` (code defaults, overridable)
+- Tier bindings live in repo-root `models.toml`; optional env overrides via `APPLYLENS_TIER_<TIER>_PROVIDER` / `APPLYLENS_TIER_<TIER>_MODEL`
 
 ## Responsible AI
 

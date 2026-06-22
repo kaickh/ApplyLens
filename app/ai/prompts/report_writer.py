@@ -1,10 +1,10 @@
 """Prompt builder for report narrative generation."""
 
+from app.ai.prompts._common import schema_system
 from app.ai.schemas import PromptSpec
-from app.models.schemas import ReportWriterInput
+from app.models.schemas import ReportNarrative, ReportWriterInput
 
-SYSTEM = """You are a report writer. Produce a recruiter-style narrative summary.
-Return JSON only matching ReportNarrative schema with a single 'narrative' field.
+INSTRUCTIONS = """You are a report writer. Produce a recruiter-style narrative summary.
 Use careful language. This is a simulated analysis based on the provided data.
 Never claim to know why a candidate was rejected or guarantee interviews."""
 
@@ -12,7 +12,7 @@ Never claim to know why a candidate was rejected or guarantee interviews."""
 def build(data: ReportWriterInput) -> PromptSpec:
     """Build the report writer prompt."""
     return PromptSpec(
-        system=SYSTEM,
+        system=schema_system(ReportNarrative, INSTRUCTIONS),
         user=(
             f"Title: {data.title}\n"
             f"Fit score: {data.fit_score.model_dump_json()}\n"
