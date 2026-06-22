@@ -3,7 +3,7 @@
 import pytest
 
 from app.ai.mock_provider import MockProvider
-from app.ai.schemas import PromptSpec
+from app.ai.schemas import ModelParams, PromptSpec
 from app.core.tracing import TraceContext
 from app.models.schemas import (
     EvidenceMap,
@@ -42,6 +42,7 @@ async def test_mock_provider_returns_valid_schema(schema: type) -> None:
         prompt=prompt,
         schema=schema,
         model="mock",
+        params=ModelParams(),
         trace=trace,
     )
     assert isinstance(result, schema)

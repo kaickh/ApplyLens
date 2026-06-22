@@ -7,7 +7,7 @@ from typing import Protocol, runtime_checkable
 
 from pydantic import BaseModel, ValidationError
 
-from app.ai.schemas import PromptSpec
+from app.ai.schemas import ModelParams, PromptSpec
 from app.core.tracing import TraceContext
 
 
@@ -43,6 +43,7 @@ class LLMProvider(Protocol):
         prompt: PromptSpec,
         schema: type[T],
         model: str,
+        params: ModelParams,
         trace: TraceContext,
     ) -> T:
         """Return a validated structured response for the given schema."""

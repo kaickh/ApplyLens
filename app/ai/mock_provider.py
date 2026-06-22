@@ -8,7 +8,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from app.ai.schemas import PromptSpec, Usage
+from app.ai.schemas import ModelParams, PromptSpec, Usage
 from app.core.tracing import TraceContext
 from app.models.enums import FitLevel, Seniority, VerificationStatus
 from app.models.schemas import (
@@ -312,9 +312,11 @@ class MockProvider:
         prompt: PromptSpec,
         schema: type[T],
         model: str,
+        params: ModelParams,  # noqa: ARG002
         trace: TraceContext,
     ) -> T:
         """Return a deterministic fixture for the requested schema."""
+        _ = params
         span = trace.start_span(name=f"mock:{schema.__name__}", kind="agent", model=model)
         await asyncio.sleep(0.001)
         builder = BUILDERS.get(schema)
