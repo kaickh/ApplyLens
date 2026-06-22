@@ -14,9 +14,9 @@ from app.agents.resume_coach import ResumeCoachAgent
 from app.agents.resume_parser import ResumeParserAgent
 from app.agents.rubric_generator import RubricGeneratorAgent
 from app.agents.verifier import VerifierAgent
-from app.ai.factory import build_provider
-from app.ai.model_router import ModelRouter
-from app.ai.provider import LLMProvider
+from app.ai.factory import build_manager
+from app.ai.manager import LLMManager
+from app.ai.policy import TaskTierPolicy
 from app.core.config import Settings, get_settings
 from app.core.tracing import TraceContext
 from app.guardrails.policy import GuardrailReport
@@ -59,8 +59,8 @@ class WorkflowState(TypedDict, total=False):
 class WorkflowDeps:
     """Instantiated agents and shared services for workflow nodes."""
 
-    provider: LLMProvider
-    router: ModelRouter
+    manager: LLMManager
+    policy: TaskTierPolicy
     jd_parser: JobDescriptionParserAgent
     rubric_generator: RubricGeneratorAgent
     resume_parser: ResumeParserAgent
@@ -75,18 +75,18 @@ class WorkflowDeps:
 def build_deps(settings: Settings | None = None) -> WorkflowDeps:
     """Construct workflow dependencies from application settings."""
     settings = settings or get_settings()
-    provider = build_provider(settings)
-    router = ModelRouter()
+    manager = build_manager(settings)
+    policy = TaskTierPolicy()
     return WorkflowDeps(
-        provider=provider,
-        router=router,
-        jd_parser=JobDescriptionParserAgent(provider, router),
-        rubric_generator=RubricGeneratorAgent(provider, router),
-        resume_parser=ResumeParserAgent(provider, router),
-        evidence_mapper=EvidenceMapperAgent(provider, router),
-        fit_assessor=FitAssessorAgent(provider, router),
-        gap_analyzer=GapAnalyzerAgent(provider, router),
-        resume_coach=ResumeCoachAgent(provider, router),
-        verifier=VerifierAgent(provider, router),
-        report_writer=ReportWriterAgent(provider, router),
+        manager=manager,
+        policy=policy,
+        jd_parser=JobDescriptionParserAgent(manager, policy),
+        rubric_generator=RubricGeneratorAgent(manager, policy),
+        resume_parser=ResumeParserAgent(manager, policy),
+        evidence_mapper=EvidenceMapperAgent(manager, policy),
+        fit_assessor=FitAssessorAgent(manager, policy),
+        gap_analyzer=GapAnalyzerAgent(manager, policy),
+        resume_coach=ResumeCoachAgent(manager, policy),
+        verifier=VerifierAgent(manager, policy),
+        report_writer=ReportWriterAgent(manager, policy),
     )
